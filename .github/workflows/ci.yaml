@@ -3,9 +3,15 @@ on:
   pull_request:
   push:
     branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       DATABASE_URL: postgresql://flowblock:ci-only@127.0.0.1:5432/flowblock
       FLOWBLOCK_LOCAL_MODE: '1'
@@ -59,6 +65,7 @@ jobs:
           retention-days: 7
   measurements:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       FLOWBLOCK_TEST_DATABASE_URL: postgresql://flowblock:ci-only@127.0.0.1:5432/flowblock
     services:
@@ -75,8 +82,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.11.27'
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: uv --no-config run --project worker --frozen --group dev pytest worker/tests training/experiments/field-validation
+      - name: Install locked measurement dependencies and build the worker
+        run: |
+          # These suites measure supplied masks and videos. Only SAM inference needs Torch and CUDA.
+          uv --no-config export --project worker --locked --group dev --no-emit-project \
+            --prune torch --prune torchvision > "$RUNNER_TEMP/worker-checks.txt"
+          uv --no-config venv --python 3.12 "$RUNNER_TEMP/worker-tests"
+          python="$RUNNER_TEMP/worker-tests/bin/python"
+          uv --no-config pip sync --python "$python" --require-hashes "$RUNNER_TEMP/worker-checks.txt"
+          uv --no-config pip install --python "$python" --no-deps ./worker
+      - name: Check measurements, job ownership and field validation
+        run: '"$RUNNER_TEMP/worker-tests/bin/python" -m pytest worker/tests training/experiments/field-validation'
       - name: Create the pinned training client environment
         run: uv --no-config venv --python 3.12 training/.venv
       - run: uv --no-config pip sync --python training/.venv/bin/python training/requirements.lock
