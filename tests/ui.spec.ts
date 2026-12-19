@@ -512,6 +512,11 @@ test("production app shell reopens offline with its saved planner state", async 
       .map((request) => request.url);
   });
   expect(cachedApi).toEqual([]);
+  await page.goto(origin + "/sample", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: /Midpoint/ }).click();
+  await expect(
+    page.getByRole("slider", { name: "Rehearsal time" }),
+  ).toHaveAttribute("aria-valuetext", "4.0 s");
 });
 
 test("a successful empty model result keeps its explanation and the inspectable draft", async ({
@@ -1156,3 +1161,67 @@ test("a later successful write does not hide a storage failure", async ({
     page.getByText("Saved on this device", { exact: true }),
   ).toHaveCount(0);
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(`Read-only timing sample with scripting ${javaScriptEnabled}`, () => {
+    test.use({ javaScriptEnabled });
+    test("switches between recorded passes and resets without remote work", async ({
+      page,
+    }) => {
+      const calls: string[] = [];
+      page.on("request", (request) => {
+        const url = new URL(request.url());
+        if (
+          url.origin !== new URL(origin).origin ||
+          request.method() !== "GET" ||
+          url.pathname.startsWith("/api/")
+        )
+          calls.push(url.pathname);
+      });
+      const response = await page.goto(`${origin}/sample`);
+      expect(await response!.text()).not.toMatch(
+        /modelFallbackUsed|citedFindingIds|privateRecord|c84230474f66/,
+      );
+      await expect(
+        page.getByRole("heading", { name: "Quarter orbit" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("img", { name: "Overhead shot plan" }),
+      ).toHaveAccessibleDescription(/Start .*green square.*physical safety/);
+      const rehearsal = page.getByRole("region", { name: "Rehearse the shot" });
+      await expect(rehearsal.getByText("Midpoint · 4.0 s")).toBeVisible();
+      const slider = rehearsal.getByRole("slider");
+      if (javaScriptEnabled) {
+        await rehearsal.getByRole("button", { name: /Midpoint/ }).click();
+        await expect(slider).toHaveAttribute("aria-valuetext", "4.0 s");
+        await slider.press("End");
+        await expect(slider).toHaveAttribute("aria-valuetext", "8.0 s");
+        await rehearsal.getByRole("button", { name: "Replay" }).click();
+        await expect
+          .poll(async () => Number(await slider.inputValue()))
+          .toBeGreaterThan(0);
+        await rehearsal.getByRole("button", { name: "Pause" }).click();
+        await slider.press("Home");
+        await expect(slider).toHaveAttribute("aria-valuetext", "0.0 s");
+      } else await expect(slider).toHaveCount(0);
+      const hold = page.getByRole("region", { name: "Hero hold" });
+      const before = hold
+        .getByRole("row")
+        .filter({ hasText: "Duration mismatch" });
+      const after = hold.getByRole("row").filter({ hasText: "No findings" });
+      await expect(before).toContainText("75");
+      await expect(after).toContainText("75");
+      const selected = (row: typeof before) => row.getByText(/Selected/);
+      await expect(selected(before)).toBeVisible();
+      await hold.getByText("Apply 5-second timing").click();
+      await expect(selected(after)).toBeVisible();
+      await expect(selected(before)).toBeHidden();
+      await hold.getByText("Restore 8-second timing").click();
+      await expect(selected(before)).toBeVisible();
+      await hold.getByText("Apply 5-second timing").click();
+      await page.reload();
+      await expect(selected(before)).toBeVisible();
+      expect(calls).toEqual([]);
+    });
+  });
+}
