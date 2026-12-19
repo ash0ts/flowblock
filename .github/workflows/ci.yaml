@@ -45,9 +45,9 @@ jobs:
       - run: bun run build
       - name: Verify external dependencies without the development checkout
         run: >-
-          docker run --rm -v "$PWD/.next/standalone:/app:ro" -w /app
+          docker run --rm -i --network none -v "$PWD/.next/standalone:/app:ro" -w /app
           node:24-bookworm-slim node --input-type=module
-          -e 'await import("weave"); await import("pg");'
+          < scripts/check-standalone.mjs
       - uses: astral-sh/setup-uv@v6
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: uv --no-config run --no-project --python 3.12 --with Pillow==11.0.0 python worker/tests/generate_synthetic.py worker/artifacts/synthetic

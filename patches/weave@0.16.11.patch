@@ -1,0 +1,33 @@
+diff --git a/dist/genai/provider.js b/dist/genai/provider.js
+index 308abc88ade8cdf21cd0f9ea71e5a2f04a3973ad..e33a0f22f2baa92c58c7a18ad4b480142598a348 100644
+--- a/dist/genai/provider.js
++++ b/dist/genai/provider.js
+@@ -83,7 +83,7 @@ function getOrBuildProvider(client) {
+     if (cached && cached.projectId === client.projectId) {
+         return cached.tracerProvider;
+     }
+-    const resource = new resources_1.Resource({
++    const resource = resources_1.resourceFromAttributes({
+         [wandbResource_1.WANDB_RESOURCE_ATTR.WANDB_SDK_NAME]: 'weave',
+         [wandbResource_1.WANDB_RESOURCE_ATTR.WANDB_SDK_VERSION]: packageVersion_1.packageVersion,
+         [wandbResource_1.WANDB_RESOURCE_ATTR.WANDB_SDK_LANGUAGE]: SDK_LANGUAGE,
+diff --git a/dist/genai/provider.mjs b/dist/genai/provider.mjs
+index de7a28b68917ee631ceb825b02c71ace2509f708..a3eaaf7ad4a0af7832ea2b750c45084e6c3c0a55 100644
+--- a/dist/genai/provider.mjs
++++ b/dist/genai/provider.mjs
+@@ -1,5 +1,5 @@
+ import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto';
+-import { Resource } from '@opentelemetry/resources';
++import { resourceFromAttributes } from '@opentelemetry/resources';
+ import { AlwaysOffSampler, BasicTracerProvider, BatchSpanProcessor, SimpleSpanProcessor, } from '@opentelemetry/sdk-trace-base';
+ import { getGlobalClient } from "../clientApi.mjs";
+ import { EvalLinkSpanProcessor } from "../evalLinkSpanProcessor.mjs";
+@@ -73,7 +73,7 @@ function getOrBuildProvider(client) {
+     if (cached && cached.projectId === client.projectId) {
+         return cached.tracerProvider;
+     }
+-    const resource = new Resource({
++    const resource = resourceFromAttributes({
+         [WANDB_RESOURCE_ATTR.WANDB_SDK_NAME]: 'weave',
+         [WANDB_RESOURCE_ATTR.WANDB_SDK_VERSION]: packageVersion,
+         [WANDB_RESOURCE_ATTR.WANDB_SDK_LANGUAGE]: SDK_LANGUAGE,
