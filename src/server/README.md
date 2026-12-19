@@ -27,3 +27,5 @@ Revisions cite a stored analysis owned by the requester. Before publication, the
 `storage.ts` validates object keys, streams bounded uploads into unique partial files, and publishes under the take lock. Local upload URLs are relative to the caller's origin, preserving the browser hostname even when the server represents it differently; S3 upload URLs remain absolute and signed. Local playback supports range requests. Remote S3 support is an optional adapter and has not been verified against a deployed bucket.
 
 See [operations](../../docs/operations.md) for quotas, retention, recovery, and local identity. [Generated API contracts](../../docs/openapi.json) describe the requests and responses. [The architecture guide](../../docs/architecture.md) explains the product boundaries and model roles.
+
+API JSON requests and both inference planners share the streaming byte check in `bounded-json.ts`. Requests allow 2 MiB. Model completions allow 256 KiB for a 1,600-token reply and metadata. Provider redirects, invalid envelopes and negative token counts follow the existing planner failure path. Parser errors omit payload text.

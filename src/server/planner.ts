@@ -1,3 +1,4 @@
+import { boundedJson } from "./bounded-json";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import * as weave from "weave";
@@ -90,6 +91,16 @@ function distinctRecipePlans(candidates: Iterable<PlanVersion>): PlanVersion[] {
   }
   return [...selected.values()];
 }
+const tokenCount = z.int().nonnegative().default(0);
+const completion = z.object({
+  choices: z
+    .array(z.object({ message: z.object({ content: z.string().min(1) }) }))
+    .min(1),
+  usage: z
+    .object({ prompt_tokens: tokenCount, completion_tokens: tokenCount })
+    .nullish(),
+});
+
 export async function chat(
   messages: PlannerMessage[],
   model: string,
@@ -99,6 +110,7 @@ export async function chat(
     process.env.FLOWBLOCK_INFERENCE_URL || "https://api.inference.wandb.ai/v1";
   const response = await fetch(`${base.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
+    redirect: "error",
     signal,
     headers: {
       "Content-Type": "application/json",
@@ -113,14 +125,18 @@ export async function chat(
       ...(model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}),
     }),
   });
-  if (!response.ok)
+  if (!response.ok) {
+    void response.body?.cancel().catch(() => {});
     throw new Error(`Inference returned HTTP ${response.status}`);
-  const data = await response.json();
+  }
+  const parsed = completion.safeParse(await boundedJson(response, 256 * 1024));
+  if (!parsed.success) throw new Error("Invalid inference response.");
+  const { choices, usage } = parsed.data;
   return {
-    content: data.choices?.[0]?.message?.content || "",
+    content: choices[0].message.content,
     usage: {
-      inputTokens: data.usage?.prompt_tokens || 0,
-      outputTokens: data.usage?.completion_tokens || 0,
+      inputTokens: usage?.prompt_tokens ?? 0,
+      outputTokens: usage?.completion_tokens ?? 0,
     },
   };
 }
