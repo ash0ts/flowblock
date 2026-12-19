@@ -1,3 +1,4 @@
+import { livePlannerSources } from "../../live-planner-sources";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, relative } from "node:path";
 import { compilePlan, recipes, type PlanVersion } from "../../../src/domain";
@@ -13,16 +14,7 @@ export const runtimeFiles = [
   "training/experiments/next/grade.ts",
   "training/experiments/next/search.ts",
   "training/experiments/next/planner.ts",
-  "src/domain/index.ts",
-  "src/domain/contracts.ts",
-  "src/domain/defaults.ts",
-  "src/domain/geometry.ts",
-  "src/domain/engine.ts",
-  "src/domain/take-analysis.ts",
-  "src/server/planner.ts",
-  "src/server/coordinator-runtime.ts",
-  "package.json",
-  "bun.lock",
+  ...livePlannerSources,
 ];
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 const jsonl = (values: unknown[]) =>
@@ -134,25 +126,25 @@ export function teacherRows(task: Task) {
   };
 }
 
+export async function generationRuntime() {
+  const sources = Object.fromEntries(
+    await Promise.all(
+      runtimeFiles.map(
+        async (path) =>
+          [path, await readFile(resolve(root, path), "utf8")] as const,
+      ),
+    ),
+  );
+  const sourceHashes = Object.fromEntries(
+    Object.entries(sources).map(([path, source]) => [path, sha256(source)]),
+  );
+  return { sourceHashes, sources };
+}
+
 async function build() {
   const output = resolve(process.argv[2] ?? "training/experiments/next/data");
   await mkdir(output, { recursive: false });
-  const sourceHashes = Object.fromEntries(
-    await Promise.all(
-      runtimeFiles.map(async (path) => [
-        path,
-        sha256(await readFile(resolve(root, path))),
-      ]),
-    ),
-  );
-  const sources = Object.fromEntries(
-    await Promise.all(
-      runtimeFiles.map(async (path) => [
-        path,
-        await readFile(resolve(root, path), "utf8"),
-      ]),
-    ),
-  );
+  const { sourceHashes, sources } = await generationRuntime();
   const protocol = {
     schemaVersion: 1,
     experimentId: "flowblock-v2",

@@ -4,10 +4,11 @@ import {
   getGlobalDispatcher,
   setGlobalDispatcher,
 } from "undici";
+import undiciPackage from "undici/package.json" with { type: "json" };
 
 export const transportVersion = "flowblock-experiment-transport-v2";
 export const transportSettings = {
-  undiciVersion: "7.28.0",
+  undiciVersion: undiciPackage.version,
   connectTimeoutMs: 55_000,
   warmupTimeoutMs: 60_000,
   connections: 1,

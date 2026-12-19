@@ -1,3 +1,4 @@
+import { livePlannerSources } from "../../live-planner-sources";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { dirname, relative, resolve } from "node:path";
@@ -78,18 +79,11 @@ export const runtimeSourcePaths = [
   "training/experiments/next/confirmation.ts",
   "training/experiments/next/budget.ts",
   "training/experiments/next/transport.ts",
-  "package.json",
-  "bun.lock",
   "training/experiments/next/planner.ts",
   "training/experiments/next/search.ts",
   "training/experiments/next/grade.ts",
   "training/experiments/next/fixtures.ts",
-  "src/domain/engine.ts",
-  "src/domain/contracts.ts",
-  "src/domain/geometry.ts",
-  "src/domain/defaults.ts",
-  "src/server/planner.ts",
-  "src/server/coordinator-runtime.ts",
+  ...livePlannerSources,
 ];
 export async function runtimeHashes() {
   return Object.fromEntries(

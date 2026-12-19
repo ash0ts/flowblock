@@ -30,7 +30,7 @@
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "weave": "0.16.10",
+    "weave": "0.16.11",
     "zod": "4.6.7",
     "zustand": "5.0.16"
   },
@@ -45,8 +45,12 @@
     "prettier": "3.6.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "undici": "7.28.0",
+    "undici": "7.30.5",
     "vitest": "5.0.5"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "vite": "8.4.4"
+  }
 }

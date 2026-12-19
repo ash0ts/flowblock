@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
+import { livePlannerSources } from "./live-planner-sources";
 
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
-const comparedPaths = [
+const frozenPaths = [
   "src/server/planner.ts",
   "src/domain/engine.ts",
   "src/domain/contracts.ts",
@@ -90,6 +91,9 @@ export async function loadEvaluationRuntime(selection: string) {
           import("./evaluation"),
           import("./fixtures"),
         ]);
+  const comparedPaths = preserved
+    ? frozenPaths
+    : [...livePlannerSources, "training/evaluation.ts", "training/fixtures.ts"];
   const sourceHashes = Object.fromEntries(
     await Promise.all(
       comparedPaths.map(async (path) => [

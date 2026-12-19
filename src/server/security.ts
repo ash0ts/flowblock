@@ -1,3 +1,4 @@
+import { BodyTooLarge, boundedJson } from "./bounded-json";
 import { auth } from "@/auth";
 import { createHash } from "node:crypto";
 export class HttpError extends Error {
@@ -56,23 +57,12 @@ export async function jsonBody(request: Request) {
       .toLowerCase() !== "application/json"
   )
     throw new HttpError(415, "Expected application/json.");
-  const reader = request.body?.getReader();
-  if (!reader) return {};
-  const chunks: Uint8Array[] = [];
-  let length = 0;
-  while (true) {
-    const item = await reader.read();
-    if (item.done) break;
-    length += item.value.byteLength;
-    if (length > 2 * 1024 * 1024) {
-      await reader.cancel();
-      throw new HttpError(413, "Request exceeds 2 MB.");
-    }
-    chunks.push(item.value);
-  }
   try {
-    return JSON.parse(Buffer.concat(chunks).toString());
-  } catch {
-    throw new HttpError(400, "Invalid JSON.");
+    return await boundedJson(request, 2 * 1024 * 1024);
+  } catch (error) {
+    if (error instanceof BodyTooLarge)
+      throw new HttpError(413, "Request exceeds 2 MB.");
+    if (error instanceof SyntaxError) throw new HttpError(400, "Invalid JSON.");
+    throw error;
   }
 }

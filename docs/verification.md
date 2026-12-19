@@ -42,7 +42,7 @@ Private take identifiers and media keys remain in `.data/smoke-loop.json`; the c
 
 [The training record](../training/results/README.md) includes a real completed SFT job, a positive checkpoint readback, four evaluation arms, and an independently read-back Weave conversation. The candidate was not promoted. It produced no useful matching plans in the qualification; its aggregate gains were abstentions.
 
-The qualification used 12 tasks from two held-out synthetic scene groups, with one occurrence per task and arm. The 72-task full campaign was not executed. The exact evaluated v1 runtime is frozen. The current product uses engine v1.1, planner v1.2, and revision coordinator v1.1. These later changes are not presented as part of the matched training effect.
+The qualification used 12 tasks from two held-out synthetic scene groups, with one occurrence per task and arm. The 72-task full campaign was not executed. The exact evaluated v1 runtime is frozen. The live product uses engine v1.1, planner v1.5, and revision coordinator v1.4. These later changes are not presented as part of the matched training effect.
 
 ## Open acceptance work
 
