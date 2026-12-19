@@ -33,6 +33,14 @@ The app and worker must use the same **absolute** `FLOWBLOCK_STORAGE_DIR`. The s
 
 For a local production server, stop the dev server, run `bun run build`, then `bun run start`. Offline reload is enabled in the production build after its service worker caches the application shell. Database and model outages do not disable local geometry editing.
 
+## Recorded timing comparison
+
+Open the field guide to reach `/sample`. Rehearse the quarter orbit, pause at a mark or scrub with the arrow keys. The overhead positions and framing box come from the plan. The bottle and label illustrate the turn. The three marks and the separate **Hero hold** timing comparison also work without scripts. Both passes measured the same 75 synthetic frames. Changing the plan from eight seconds to five removed the duration mismatch. The comparison measures timing agreement only.
+
+After `bun install --frozen-lockfile`, run `bun run build:sample` for the allowlisted `dist/hero-hold/sample.json` export. It needs no database, account, upload, media worker, or model. The historical receipt has no recipe field, so the export pins the clip digest and the original plan identity, and checks both coverage records.
+
+With a local server, database and worker running and the synthetic clip generated, use `bunx tsx scripts/smoke-media.ts` followed by `bunx tsx scripts/smoke-loop.ts`. This creates local test records. Read the new result in `.data/verification-api.json`. The tracked receipt stays unchanged. A library revision and a hosted model revision are reported separately.
+
 ## Make a shot
 
 1. Replace the example room, product, table, obstacles, and camera configuration with your measurements. Measurements use meters.

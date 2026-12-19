@@ -1,0 +1,53 @@
+.example {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  margin-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+.example summary {
+  color: var(--paper);
+  background: var(--green);
+  border-radius: 8px;
+  cursor: pointer;
+  width: fit-content;
+  padding: 12px 16px;
+  font-weight: 600;
+}
+.example details p {
+  padding-top: 10px;
+}
+.example table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.example caption,
+.example th,
+.example td {
+  text-align: left;
+  padding: 10px 6px;
+}
+.example tr {
+  border-block: 1px solid var(--line);
+}
+.example tbody tr:first-child {
+  background: var(--lime);
+}
+.example .reset {
+  display: none;
+}
+.example details[open] .apply,
+.example details[open] ~ table .apply {
+  display: none;
+}
+.example details[open] .reset,
+.example details[open] ~ table .reset {
+  display: inline;
+}
+.example details[open] ~ table tbody tr:first-child {
+  background: transparent;
+}
+.example details[open] ~ table tbody tr:last-child {
+  background: var(--lime);
+}

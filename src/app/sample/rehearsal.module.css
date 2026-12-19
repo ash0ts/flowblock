@@ -1,0 +1,81 @@
+.study {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.views {
+  display: grid;
+  grid-template-columns: 9fr 16fr;
+  gap: 10px;
+  align-items: center;
+}
+.views svg {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+}
+.map {
+  position: relative;
+}
+.map > svg + svg {
+  position: absolute;
+  inset: 0;
+}
+.controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.controls input {
+  min-width: 0;
+  flex: 1;
+  height: 40px;
+}
+.controls button {
+  background: var(--green);
+  color: white;
+  font-weight: 600;
+  border-radius: 8px;
+  min-width: 100px;
+  min-height: 44px;
+}
+.marks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.marks > * {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  background: var(--cream);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.marks button:hover {
+  border-color: var(--green);
+}
+.marks button[aria-pressed="true"] {
+  background: var(--lime);
+  border-color: var(--green);
+}
+@media (max-width: 640px) {
+  .views,
+  .marks {
+    grid-template-columns: 1fr;
+  }
+  .map {
+    width: min(63vw, 220px);
+    margin: auto;
+  }
+  .marks > * {
+    padding: 10px;
+  }
+  .controls {
+    gap: 8px;
+  }
+}

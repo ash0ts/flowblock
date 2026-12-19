@@ -1,12 +1,18 @@
-const CACHE = "flowblock-shell-v3";
+const CACHE = "flowblock-shell-v4";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      const shell = await fetch("/");
-      if (!shell.ok) throw new Error("The app shell could not be cached");
-      await cache.put("/", shell.clone());
-      const html = await shell.text();
+      const pages = await Promise.all(
+        ["/", "/sample"].map(async (url) => {
+          const response = await fetch(url);
+          if (!response.ok || response.redirected)
+            throw new Error("The app shell could not be cached");
+          await cache.put(url, response.clone());
+          return response.text();
+        }),
+      );
+      const html = pages.join("\n");
       const assets = [
         ...html.matchAll(/(?:src|href)="([^"]*\/_next\/static\/[^"<>]+)"/g),
       ]
@@ -52,7 +58,8 @@ self.addEventListener("fetch", (event) => {
     return;
   if (
     !(
-      url.pathname === "/" ||
+      (event.request.mode === "navigate" &&
+        ["/", "/sample"].includes(url.pathname)) ||
       url.pathname.startsWith("/_next/static/") ||
       ["/icon.svg", "/manifest.webmanifest"].includes(url.pathname)
     )

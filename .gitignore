@@ -25,3 +25,6 @@ worker/.cache/
 training/experiments/next/data/*/tasks.json
 training/experiments/next/data/*/actions.jsonl
 training/experiments/next/data/*/runtime.json
+
+# Generated public timing sample
+/dist/

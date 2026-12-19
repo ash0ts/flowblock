@@ -216,8 +216,15 @@ class TrainingSdkReadbackTests(unittest.IsolatedAsyncioTestCase):
         receipt = {"trainingBaseUrl": "https://example.test", "trainingJobId": "job-1", "modelId": "model-1", "rows": 8,
                    "attempt": "attempt-1", "datasetArtifact": "team/project/data:v0", "protocolSha256": "a" * 64,
                    "manifestSha256": "b" * 64, "sourceSha256": "c" * 64, "settings": training.SETTINGS, "runId": "run-1", "runUrl": "https://example.test/run-1"}
-        with tempfile.TemporaryDirectory(dir=training.ROOT / "training/artifacts") as directory, patch("art.serverless.client.Client", Client):
-            result = await training.readback(receipt, Path(directory))
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(training, "ROOT", Path(directory)),
+            patch("art.serverless.client.Client", Client),
+        ):
+            artifacts = Path(directory) / "training/artifacts"
+            artifacts.mkdir(parents=True)
+            result = await training.readback(receipt, artifacts)
+            self.assertTrue((Path(directory) / result["readbackFile"]).is_file())
         self.assertEqual(result["job"], job)
         self.assertEqual(result["gradientUpdates"], 1)
         self.assertEqual(result["status"], "trained")

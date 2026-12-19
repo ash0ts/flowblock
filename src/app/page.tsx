@@ -1082,6 +1082,9 @@ export default function WorkspacePage() {
             </button>
             <span className="eyebrow">THE FIELD GUIDE</span>
             <h2 id="help-title">Start with your space.</h2>
+            <Link href="/sample" prefetch={false}>
+              Rehearse the sample product shot
+            </Link>
             <ol className="field-guide">
               <li>
                 <strong>Measure what is there.</strong> Open Your space and

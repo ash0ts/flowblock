@@ -1,12 +1,7 @@
 import "./env";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import {
-  defaultScene,
-  defaultGear,
-  defaultIntent,
-  compilePlan,
-  TakeAnalysisSchema,
-} from "../src/domain";
+import { syntheticHold } from "../src/domain/synthetic-hold";
+import { TakeAnalysisSchema } from "../src/domain";
 const base = process.env.APP_URL || "http://127.0.0.1:3037";
 async function request(path: string, body?: unknown, method = "POST") {
   const response = await fetch(`${base}/api/${path}`, {
@@ -19,7 +14,7 @@ async function request(path: string, body?: unknown, method = "POST") {
     throw new Error(`${path}: ${response.status} ${JSON.stringify(result)}`);
   return result;
 }
-const plan = compilePlan(defaultScene, defaultGear, defaultIntent, "hero-hold");
+const plan = syntheticHold();
 const video = await readFile("worker/artifacts/synthetic/synthetic-bottle.mp4");
 const upload = await request("uploads", {
   fileName: "synthetic-smoke-bottle.mp4",
@@ -27,7 +22,7 @@ const upload = await request("uploads", {
   sizeBytes: video.byteLength,
   plan,
 });
-const bytes = await fetch(upload.uploadUrl, {
+const bytes = await fetch(new URL(upload.uploadUrl, base), {
   method: "PUT",
   headers: { ...upload.headers, Origin: base },
   body: video,

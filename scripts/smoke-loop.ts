@@ -140,7 +140,7 @@ try {
     trainingConsent: false,
   });
   const at = performance.now();
-  const uploadResponse = await fetch(upload.uploadUrl, {
+  const uploadResponse = await fetch(new URL(upload.uploadUrl, base), {
     method: "PUT",
     headers: { ...upload.headers, Origin: base },
     body: video,
@@ -229,11 +229,11 @@ try {
   const share = await call("shares", { plan: proposal.plan });
   privateRecord.share = share;
   await save();
-  const shareBefore = await fetch(share.url);
+  const shareBefore = await fetch(new URL(share.url, base));
   await shareBefore.text();
   assert.equal(shareBefore.status, 200);
   await call(`shares/${share.token}`, undefined, "DELETE");
-  const shareAfter = await fetch(share.url);
+  const shareAfter = await fetch(new URL(share.url, base));
   await shareAfter.text();
   assert.equal(shareAfter.status, 404);
   const project = await call("projects", {
@@ -266,8 +266,7 @@ try {
     schemaVersion: "1.0",
     startedAt: started,
     completedAt: privateRecord.completedAt,
-    scope:
-      "Actual local HTTP API, PostgreSQL, real Forge revision request, and real SAM 2.1 Small MPS inference. No remote app deployment.",
+    scope: `Local HTTP API and PostgreSQL. Revision source: ${proposal.source}. Analysis device: ${first.provenance.device}. No remote app deployment.`,
     fixture: {
       label: "SYNTHETIC PIPELINE FIXTURE",
       sameVideoReplayed: true,
@@ -342,11 +341,8 @@ try {
       "The response source above explicitly distinguishes Forge from the deterministic fallback.",
     ],
   };
-  await mkdir("docs", { recursive: true });
-  await writeFile(
-    "docs/verification-api.json",
-    JSON.stringify(report, null, 2) + "\n",
-  );
+  const reportPath = ".data/verification-api.json";
+  await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n");
   console.log(
     JSON.stringify({
       stage: "complete",
@@ -357,7 +353,7 @@ try {
       proxyRange: proxy.status,
       shareAfterRevocation: shareAfter.status,
       staleProjectVersion: 409,
-      report: "docs/verification-api.json",
+      report: reportPath,
     }),
   );
 } catch (error) {
