@@ -29,3 +29,9 @@ Revisions cite a stored analysis owned by the requester. Before publication, the
 See [operations](../../docs/operations.md) for quotas, retention, recovery, and local identity. [Generated API contracts](../../docs/openapi.json) describe the requests and responses. [The architecture guide](../../docs/architecture.md) explains the product boundaries and model roles.
 
 API JSON requests and both inference planners share the streaming byte check in `bounded-json.ts`. Requests allow 2 MiB. Model completions allow 256 KiB for a 1,600-token reply and metadata. Provider redirects, invalid envelopes and negative token counts follow the existing planner failure path. Parser errors omit payload text.
+
+## Tracing dependencies
+
+Weave 0.16.11 still requests OpenTelemetry 1.x, which depends on a [vulnerable baggage parser](https://github.com/advisories/GHSA-8988-4f7v-96qf). The Bun lock and overrides select the matching 2.12.2 SDK and 0.223.3 OTLP exporter. Keep the API at 1.9.1 within the SDK peer range. The versioned Bun patch moves both provider entry points to `resourceFromAttributes`. Remove it and the matching overrides when upstream supports the fixed SDK directly.
+
+After a frozen install and build, run `(cd .next/standalone && node --input-type=module < ../../scripts/check-standalone.mjs)`. CI runs the same check in a container with only loopback networking. It verifies PostgreSQL module resolution and exports synthetic Weave spans from both module formats to a disposable receiver. No hosted account is needed.
